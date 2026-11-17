@@ -1,0 +1,41 @@
+
+prog.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000100 <_start>:
+ 100:	480c      	ldr	r0, [pc, #48]	@ (134 <done+0x2>)
+ 102:	df11      	svc	17
+ 104:	df15      	svc	21
+ 106:	4604      	mov	r4, r0
+ 108:	480b      	ldr	r0, [pc, #44]	@ (138 <done+0x6>)
+ 10a:	df11      	svc	17
+ 10c:	df15      	svc	21
+ 10e:	4601      	mov	r1, r0
+ 110:	4620      	mov	r0, r4
+ 112:	f000 f807 	bl	124 <gcd>
+ 116:	4604      	mov	r4, r0
+ 118:	4808      	ldr	r0, [pc, #32]	@ (13c <done+0xa>)
+ 11a:	df11      	svc	17
+ 11c:	4620      	mov	r0, r4
+ 11e:	df12      	svc	18
+ 120:	2000      	movs	r0, #0
+ 122:	df00      	svc	0
+
+00000124 <gcd>:
+ 124:	4288      	cmp	r0, r1
+ 126:	d004      	beq.n	132 <done>
+ 128:	d801      	bhi.n	12e <big>
+ 12a:	1a09      	subs	r1, r1, r0
+ 12c:	e7fa      	b.n	124 <gcd>
+
+0000012e <big>:
+ 12e:	1a40      	subs	r0, r0, r1
+ 130:	e7f8      	b.n	124 <gcd>
+
+00000132 <done>:
+ 132:	4770      	bx	lr
+ 134:	00000140 	.word	0x00000140
+ 138:	00000144 	.word	0x00000144
+ 13c:	00000148 	.word	0x00000148
