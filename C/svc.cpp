@@ -48,6 +48,27 @@ void svc(int n)
         break;
     case 0x14: c = gc(); r[0] = c == EOF ? 0xffffffff : c; break;
     case 0x15: r[0] = getint(); break;
+    case 0x22:
+        if (r[0] != 0) { r[0] = -9; break; }
+        while ((int)s.size() < (int)min(r[2], 1u << 21) && (c = gc()) != EOF) s += (char)c;
+        for (int i = 0; i < (int)s.size(); i++)
+            if (r[1] + i - RAMB >= RAMSZ) fault("BUS");
+        for (int i = 0; i < (int)s.size(); i++) mp(r[1] + i)[0] = s[i];
+        r[0] = s.size();
+        break;
+    case 0x23:
+        if (r[0] != 1 && r[0] != 2) { r[0] = -9; break; }
+        for (u32 i = 0; i < r[2]; i++) s += (char)rd(r[1] + i, 1);
+        if (r[0] == 1) cout << s;
+        else { cout.flush(); cerr << s; }
+        r[0] = s.size();
+        break;
+    case 0x30: r[0] = cnt + 1; r[1] = (cnt + 1) >> 32; break;
+    case 0x40:
+        for (int i = 0; i < 15; i++) s += rn[i] + "=" + hx(r[i], 8) + " ";
+        cout.flush();
+        cerr << s << "pc=" << hx(r[15], 8) << " NZCV=" << N << Z << C << V << "\n";
+        break;
     default: fault("UNDEFINED");
     }
 }
