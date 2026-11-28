@@ -3,6 +3,7 @@
 #include <sstream>
 #include <iomanip>
 #include <string>
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 using namespace std;
@@ -32,6 +33,7 @@ extern int N, Z, C, V;
 extern u32 wa[16], wv[16];
 extern int wn[16], nw;
 extern bool ex;
+extern uint64_t cnt;
 
 // A
 void dec(u32 pc, u32 h, u32 h2);
