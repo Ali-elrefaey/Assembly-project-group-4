@@ -18,7 +18,7 @@ u32 addc(u32 a, u32 b, int c)
 
 u32 lsl(u32 x, u32 n)
 {
-    if (!n) return x;
+    if (n==0) return x;
     if (n < 32) { C = x >> (32 - n) & 1; return x << n; }
     C = n == 32 ? x & 1 : 0;
     return 0;
@@ -26,7 +26,7 @@ u32 lsl(u32 x, u32 n)
 
 u32 lsr(u32 x, u32 n)
 {
-    if (!n) return x;
+    if (n==0) return x;
     if (n < 32) { C = x >> (n - 1) & 1; return x >> n; }
     C = n == 32 ? x >> 31 : 0;
     return 0;
@@ -34,17 +34,17 @@ u32 lsr(u32 x, u32 n)
 
 u32 asr(u32 x, u32 n)
 {
-    if (!n) return x;
+    if (n==0) return x;
     if (n < 32) { C = x >> (n - 1) & 1; return (int)x >> n; }
     C = x >> 31;
-    return C ? 0xffffffff : 0;
+    if(C==1) return 0xffffffff; return 0;
 }
 
 u32 ror(u32 x, u32 n)
 {
-    if (!n) return x;
-    n &= 31;
-    if (n) x = x >> n | x << (32 - n);
+    if (n==0) return x;
+    n = n%32;
+    if (n!=0) x = x >> n | x << (32 - n);
     C = x >> 31;
     return x;
 }
@@ -71,12 +71,12 @@ bool cond(int c)
 
 u32 get(int i)
 {
-    return i == 15 ? r[15] + 4 : r[i];
+    if(i == 15) return r[15] + 4; return r[i];
 }
 
 void put(int i, u32 v)
 {
-    if (i == 15) nx = v & ~1u;
+    if (i == 15) nx = v & ~1u; //pc = jump, bit 0 ignore
     else if (i == 13) r[13] = v & ~3u;
     else r[i] = v;
 }
@@ -120,6 +120,18 @@ bool alu()
         if (!(t & 1)) fault("INVSTATE");
         nx = t & ~1u;
         break;
+    case BLX:
+        t = get(I.m);
+        if ((t & 1)==0) fault("INVSTATE");
+        r[14] = (r[15] + 2) | 1;
+        nx = t & ~1u;
+        break;
+    case ADR: r[d] = I.t; break;
+    case SXTH: r[d] = (int16_t)y; break;
+    case SXTB: r[d] = (int8_t)y; break;
+    case UXTH: r[d] = y & 0xffff; break;
+    case UXTB: r[d] = y & 0xff; break;
+    case REV: r[d] = y >> 24 | (y >> 8 & 0xff00) | (y << 8 & 0xff0000) | ((y << 24) & 0xff000000); break;
     case ADDSP: r[d] = r[13] + I.imm; break;
     case ADDSPI: r[13] += I.imm; break;
     case SUBSPI: r[13] -= I.imm; break;
