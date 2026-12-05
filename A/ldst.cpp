@@ -36,7 +36,7 @@ bool ldst()
             for (int i = 0; i < 15; i++)
                 if (I.l >> i & 1) r[i] = v[i];
             r[13] = a;
-            if (I.l >> 15) nx = v[15] & ~1u;
+            if (I.l >> 15) { nx = v[15] & ~1u; tb = true; }
             break;
         case STM:
             a = r[n];

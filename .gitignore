@@ -1,2 +1,7 @@
 iss
 *.elf
+.DS_Store
+.idea/
+cmake-build-*/
+CMakeLists.txt
+compare/build/
