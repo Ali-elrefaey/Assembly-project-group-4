@@ -1,5 +1,7 @@
 #include "../iss.h"
 
+//tb = true marks a taken branch, step() adds the penalty (m0 +2, m0+ +1)
+
 void nz(u32 x)
 {
     N = x >> 31;
@@ -37,7 +39,8 @@ u32 asr(u32 x, u32 n)
     if (n==0) return x;
     if (n < 32) { C = x >> (n - 1) & 1; return (int)x >> n; }
     C = x >> 31;
-    if(C==1) return 0xffffffff; return 0;
+    if(C==1) return 0xffffffff;
+    return 0;
 }
 
 u32 ror(u32 x, u32 n)
@@ -71,12 +74,13 @@ bool cond(int c)
 
 u32 get(int i)
 {
-    if(i == 15) return r[15] + 4; return r[i];
+    if(i == 15) return r[15] + 4;
+    return r[i];
 }
 
 void put(int i, u32 v)
 {
-    if (i == 15) nx = v & ~1u; //pc = jump, bit 0 ignore
+    if (i == 15) { nx = v & ~1u; tb = true; } //pc = jump, bit 0 ignore; final: tb = taken branch for cycle count
     else if (i == 13) r[13] = v & ~3u;
     else r[i] = v;
 }
@@ -119,12 +123,14 @@ bool alu()
         t = get(I.m);
         if (!(t & 1)) fault("INVSTATE");
         nx = t & ~1u;
+        tb = true; //f, cycle count
         break;
     case BLX:
         t = get(I.m);
         if ((t & 1)==0) fault("INVSTATE");
         r[14] = (r[15] + 2) | 1;
         nx = t & ~1u;
+        tb = true; //f, cycle count
         break;
     case ADR: r[d] = I.t; break;
     case SXTH: r[d] = (int16_t)y; break;
@@ -135,9 +141,9 @@ bool alu()
     case ADDSP: r[d] = r[13] + I.imm; break;
     case ADDSPI: r[13] += I.imm; break;
     case SUBSPI: r[13] -= I.imm; break;
-    case BC: if (cond(I.c)) nx = I.t; break;
-    case B: nx = I.t; break;
-    case BL: r[14] = (r[15] + 4) | 1; nx = I.t; break;
+    case BC: if (cond(I.c)) { nx = I.t; tb = true; } break; //f, tb only when it jumps
+    case B: nx = I.t; tb = true; break; //f, taken branch for cycle count
+    case BL: r[14] = (r[15] + 4) | 1; nx = I.t; tb = true; break; //f, taken branch for cycle count
     case NOP: break;
     default: return false;
     }
