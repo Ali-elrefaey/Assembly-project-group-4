@@ -64,11 +64,29 @@ void svc(int n)
         r[0] = s.size();
         break;
     case 0x30: r[0] = cnt + 1; r[1] = (cnt + 1) >> 32; break;
+    case 0x31: r[0] = cyc + 1; r[1] = (cyc + 1) >> 32; break;
+    case 0x32:
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        r[0] = seed;
+        break;
     case 0x40:
         for (int i = 0; i < 15; i++) s += rn[i] + "=" + hx(r[i], 8) + " ";
         cout.flush();
         cerr << s << "pc=" << hx(r[15], 8) << " NZCV=" << N << Z << C << V << "\n";
         break;
+    case 0x41:
+        for (u32 i = 0; i < r[1]; i++) {
+            if (i % 16 == 0) s += (i ? "\n" : "") + hx(r[0] + i, 8) + ":";
+            s += " " + hx(rd(r[0] + i, 1), 2);
+        }
+        if (r[1]) s += "\n";
+        cout.flush();
+        cerr << s;
+        break;
+    case 0x42: ton = true; break;
+    case 0x43: ton = false; break;
     default: fault("UNDEFINED");
     }
 }
