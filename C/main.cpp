@@ -3,9 +3,10 @@
 u32 r[16], old[16], nx;
 int N, Z, C, V;
 
-uint64_t cnt, lim = 100000000;
+uint64_t cnt, cyc, lim = 100000000;
 u32 seed = 2463534242u;
-bool cpu, ex, tr;
+bool cpu, ex, tr, tb, ton = true;
+int acc;
 ofstream tf;
 
 void quit(int c)
@@ -36,17 +37,20 @@ void step()
     u32 pc = r[15], h = rd(pc, 2), h2 = 0;
     bool w = h >> 11 >= 0x1d;
     if (w) h2 = rd(pc + 2, 2);
+    acc = 0;
+    tb = false;
     dec(pc, h, h2);
     if (tr) copy(r, r + 16, old);
     nw = 0;
     nx = pc + (w ? 4 : 2);
 
-    if (I.op == SVC) { svc(I.imm); nw = 0; }
+    if (I.op == SVC) { svc(I.imm); nw = 0; acc = 0; }
     else if (!alu() && !ldst()) fault("UNDEFINED");
 
     r[15] = nx;
     cnt++;
-    if (tr) tline(pc, h, h2, w);
+    cyc += 1 + acc + (tb ? (cpu ? 1 : 2) : 0) + (w ? 1 : 0);
+    if (tr && ton) tline(pc, h, h2, w);
     if (ex) quit(r[0] & 255);
 }
 
