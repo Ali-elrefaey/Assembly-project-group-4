@@ -30,6 +30,7 @@ u32 rd(u32 a, int n)
     if (a % n) fault("UNALIGNED");
     uint8_t *p = mp(a);
     if (!p) fault("BUS");
+    acc++;
     u32 v = 0;
     for (int i = n - 1; i >= 0; i--) v = v << 8 | p[i];
     return v;
@@ -40,6 +41,7 @@ void wr(u32 a, u32 v, int n)
     if (a % n) fault("UNALIGNED");
     if (a - RAMB >= RAMSZ) fault("BUS");
     if (n < 4) v &= (1u << 8 * n) - 1;
+    acc++;
     for (int i = 0; i < n; i++) ram[a - RAMB + i] = v >> 8 * i;
     wa[nw] = a; wv[nw] = v; wn[nw++] = n;
 }
