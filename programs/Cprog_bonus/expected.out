@@ -1,0 +1,32 @@
+strings
+len: 9
+cat: Cortex M0 simulator
+upper: CORTEX M0 SIMULATOR
+rev: ROTALUMIS 0M XETROC
+vowels: 6
+pal racecar: 1
+pal thumb: 0
+cmp: 1
+caesar: Khoor Fdlur
+back: Hello Cairo
+itoa: -90210
+numbers
+dv: -14
+md: -2
+gcd: 12
+lcm: 42
+pw: 59049
+fact: 3628800
+fib: 75025
+primes<100: 25
+isqrt: 47
+arrays
+42 -7 15 0 99 -23 8 61 4 30
+sum: 229
+max: 99
+-23 -7 0 4 8 15 30 42 61 99
+bsearch 61: 8
+bsearch 5: -1
+-23 -7 0 4 8 15 30 42 61 99
+stack
+rpn: 2
